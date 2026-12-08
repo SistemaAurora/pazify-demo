@@ -41,14 +41,14 @@
         </div>
 
         <div class="thanks-summary">
-          <div><span>Producto</span><strong>Pazify 3 en 1</strong></div>
+          <div><span>Producto</span><strong data-order-product>Pazify 3 en 1</strong></div>
           <div><span>Pack</span><strong data-order-pack>—</strong></div>
           <div><span>Total</span><strong data-order-total>—</strong></div>
           <div><span>Pago</span><strong data-order-payment>—</strong></div>
         </div>
 
         <div class="thanks-actions">
-          <a class="btn btn-primary" href="index.html">Volver a la tienda</a>
+          <a class="btn btn-primary" href="/">Volver a la tienda</a>
           <a class="btn btn-outline" data-whatsapp-link href="https://wa.me/51972841004" target="_blank" rel="noopener">Escribir por WhatsApp</a>
         </div>
 
@@ -61,7 +61,7 @@
       </section>
 
       <aside class="thanks-aside">
-        <img src="assets/img/pazify-product-main.webp" alt="Botella Pazify 3 en 1" width="800" height="800">
+        <img data-order-image src="assets/img/pazify-product-main.webp" alt="Botella Pazify 3 en 1" width="800" height="800">
         <h2>¿Qué sigue?</h2>
         <ol>
           <li><strong>Revisamos tu pedido.</strong> Te escribimos por WhatsApp para confirmar los datos.</li>
@@ -97,9 +97,18 @@
       };
 
       text('[data-order-code]', order.code || code);
+      text('[data-order-product]', order.productName || 'Pazify 3 en 1');
       text('[data-order-pack]', order.packLabel || '—');
       text('[data-order-total]', order.total || '—');
       text('[data-order-payment]', order.payment === 'tarjeta' ? 'Tarjeta / Zipago' : 'Contra entrega');
+
+      if (order.productImage) {
+        const image = document.querySelector('[data-order-image]');
+        if (image) {
+          image.src = order.productImage;
+          image.alt = order.productName || 'Producto Pazify';
+        }
+      }
 
       if (order.payment === 'tarjeta') {
         const card = document.querySelector('[data-card-payment]');

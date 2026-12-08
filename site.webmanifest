@@ -1,17 +1,17 @@
 {
-  "name": "Pazify — Botella 3 en 1 para pasear con tu perro",
+  "name": "Pazify — Accesorios para mascotas",
   "short_name": "Pazify",
-  "description": "Agua, comida y bolsas para popó en una sola botella. Pago contra entrega y envío gratis a todo el Perú.",
+  "description": "Accesorios prácticos para mascotas. Pago contra entrega y envío gratis a todo el Perú.",
   "lang": "es",
   "dir": "ltr",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F7F2E8",
   "theme_color": "#123C3F",
   "icons": [
     {
-      "src": "assets/img/favicon.svg",
+      "src": "/assets/img/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

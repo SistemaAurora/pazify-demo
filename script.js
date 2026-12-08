@@ -24,7 +24,9 @@
       2: "",
       3: "",
     },
-    orderEndpoint: "https://pazify-orders-live.troubled-walrus.workers.dev/order", // Worker gratuito temporal. Reclámalo en Cloudflare.
+    orderEndpoint: window.PAZIFY_API_BASE
+      ? `${String(window.PAZIFY_API_BASE).replace(/\/+$/, "")}/api/orders`
+      : "https://pazify-orders-live.troubled-walrus.workers.dev/order", // Worker temporal de respaldo.
     orderEndpointTimeout: 15000,
     analytics: {
       gtmId: "",
@@ -33,12 +35,38 @@
     },
   };
 
+  const PAGE_PRODUCT = window.PAZIFY_PRODUCT && typeof window.PAZIFY_PRODUCT === "object"
+    ? window.PAZIFY_PRODUCT
+    : null;
+
+  if (PAGE_PRODUCT) {
+    CONFIG.product = {
+      name: PAGE_PRODUCT.name || CONFIG.product.name,
+      image: PAGE_PRODUCT.images?.main || CONFIG.product.image,
+    };
+    if (Array.isArray(PAGE_PRODUCT.packs) && PAGE_PRODUCT.packs.length) {
+      CONFIG.packs = Object.fromEntries(PAGE_PRODUCT.packs.map((pack) => [
+        String(pack.id),
+        {
+          units: Number(pack.units),
+          price: Number(pack.price),
+          compareAt: Number(pack.compareAt),
+          perUnit: Number(pack.perUnit),
+          label: pack.label,
+          savings: Number(pack.savings),
+        },
+      ]));
+    }
+  }
+
   const LOCATIONS = window.PAZIFY_LOCATIONS || {};
   const OFFER_KEY = "pazify_offer_pop_seen";
   const CONSENT_KEY = "pazify_consent_v1";
 
+  const initialPack = PAGE_PRODUCT?.defaultPack || Object.keys(CONFIG.packs)[0] || 1;
+
   const state = {
-    selectedPack: 1,
+    selectedPack: Number(initialPack),
     orderStarted: false,
     submitting: false,
     lastOrderText: "",
@@ -159,15 +187,20 @@
   const trackViewItem = () => {
     if (window.__pazifyViewItemTracked) return;
     window.__pazifyViewItemTracked = true;
+    const pack = CONFIG.packs[state.selectedPack] || CONFIG.packs[Object.keys(CONFIG.packs)[0]];
+    if (!pack) return;
+    const itemId = PAGE_PRODUCT
+      ? `${PAGE_PRODUCT.sku || PAGE_PRODUCT.slug || "PAZ"}-${state.selectedPack}`
+      : "PAZ-3IN1-1";
     track("view_item", {
       currency: CONFIG.currency,
-      value: CONFIG.packs[1].price,
+      value: pack.price,
       items: [{
-        item_name: `${CONFIG.product.name} — 1 unidad`,
-        item_id: "PAZ-3IN1-1",
-        price: CONFIG.packs[1].price,
-        quantity: 1,
-        item_variant: "1 unidad",
+        item_name: `${CONFIG.product.name} — ${pack.label}`,
+        item_id: itemId,
+        price: pack.price,
+        quantity: pack.units,
+        item_variant: pack.label,
       }],
     });
   };
@@ -215,6 +248,44 @@
     },
   };
 
+  const ATTRIBUTION_KEY = "pazify_attribution_v1";
+  const ATTRIBUTION_FIELDS = [
+    "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
+    "fbclid", "gclid", "ad_id", "campaign_id", "adset_id",
+  ];
+
+  const readCookie = (name) => {
+    try {
+      const cookie = document.cookie || "";
+      for (const part of cookie.split(";")) {
+        const [key, ...rest] = part.trim().split("=");
+        if (key === name) return decodeURIComponent(rest.join("="));
+      }
+    } catch {
+      /* noop */
+    }
+    return "";
+  };
+
+  const captureAttribution = () => {
+    let stored = {};
+    try {
+      stored = JSON.parse(safeSession.get(ATTRIBUTION_KEY) || "{}") || {};
+    } catch {
+      stored = {};
+    }
+    const params = new URLSearchParams(window.location.search);
+    const data = { ...stored };
+    for (const field of ATTRIBUTION_FIELDS) {
+      const value = params.get(field);
+      if (value) data[field] = value;
+    }
+    data.fbp = readCookie("_fbp") || data.fbp || "";
+    data.fbc = readCookie("_fbc") || data.fbc || "";
+    safeSession.set(ATTRIBUTION_KEY, JSON.stringify(data));
+    return data;
+  };
+
 
   const populateCities = (department) => {
     if (!els.citySelect) return;
@@ -247,6 +318,7 @@
 
   const syncPackUI = () => {
     const pack = CONFIG.packs[state.selectedPack] || CONFIG.packs[1];
+    if (!pack) return;
 
     if (els.price) els.price.textContent = money(pack.price);
     if (els.priceOld) els.priceOld.textContent = money(pack.compareAt);
@@ -279,7 +351,8 @@
 
     if (!options.silent) {
       track("select_item", {
-        item_list_name: "Pazify packs",
+        item_list_name: `${CONFIG.product.name} packs`,
+        item_id: PAGE_PRODUCT?.sku || "PAZ-3IN1",
         item_variant: CONFIG.packs[packNumber].label,
         value: CONFIG.packs[packNumber].price,
         currency: CONFIG.currency,
@@ -374,10 +447,18 @@
     if (els.orderForm) els.orderForm.hidden = false;
     syncPackUI();
     openDialog(els.orderModal);
+    const pack = CONFIG.packs[state.selectedPack];
     track("begin_checkout", {
       currency: CONFIG.currency,
-      value: CONFIG.packs[state.selectedPack].price,
-      item_variant: CONFIG.packs[state.selectedPack].label,
+      value: pack.price,
+      item_id: PAGE_PRODUCT?.sku || "PAZ-3IN1",
+      item_variant: pack.label,
+      items: [{
+        item_name: `${CONFIG.product.name} — ${pack.label}`,
+        item_id: PAGE_PRODUCT?.sku || "PAZ-3IN1",
+        price: pack.price,
+        quantity: pack.units,
+      }],
     });
   };
 
@@ -411,6 +492,10 @@
     const summary = {
       code,
       name: data.name,
+      productName: CONFIG.product.name,
+      productImage: CONFIG.product.image,
+      productSlug: PAGE_PRODUCT?.slug || "",
+      sku: PAGE_PRODUCT?.sku || "",
       packLabel: pack.label,
       total: `${CONFIG.currency} ${pack.price.toFixed(2)}`,
       payment: data.payment,
@@ -423,7 +508,7 @@
       /* noop */
     }
     const finish = () => {
-      window.location.href = `gracias.html?code=${encodeURIComponent(code)}`;
+      window.location.href = `/gracias.html?code=${encodeURIComponent(code)}`;
     };
     // Deja que el pixel alcance a enviar Lead antes de navegar.
     if (typeof window.fbq === "function") window.setTimeout(finish, 350);
@@ -458,10 +543,12 @@
       address: String(formData.get("address") || "").trim(),
       reference: String(formData.get("reference") || "").trim(),
       payment: String(formData.get("payment") || "contraentrega"),
+      consent: Boolean(formData.get("consent")),
     };
 
     const pack = CONFIG.packs[state.selectedPack];
     const localCode = getOrderCode();
+    const attribution = captureAttribution();
     const submitButton = els.orderForm.querySelector('button[type="submit"]');
 
     state.lastOrderCode = localCode;
@@ -498,16 +585,21 @@
           address: data.address,
           reference: data.reference,
           payment: data.payment,
+          productSlug: PAGE_PRODUCT?.slug || "botella-paseo-3-en-1",
+          productName: CONFIG.product.name,
+          sku: PAGE_PRODUCT?.sku || "PAZ-3IN1-GREEN",
           pack: state.selectedPack,
+          packId: String(state.selectedPack),
           packLabel: pack.label,
           quantity: pack.units,
           price: pack.price,
           compareAt: pack.compareAt,
           savings: pack.savings,
           currency: CONFIG.currency,
-          consent: true,
+          consent: data.consent,
           source: "web",
           pageUrl: window.location.href,
+          ...attribution,
           createdAt: new Date().toISOString(),
         }),
         signal: controller.signal,
@@ -533,7 +625,12 @@
         shipping: 0,
         status: "created",
         payment_method: data.payment,
-        items: [{ item_name: `${CONFIG.product.name} — ${pack.label}`, price: pack.price, quantity: 1 }],
+        items: [{
+          item_name: `${CONFIG.product.name} — ${pack.label}`,
+          item_id: PAGE_PRODUCT?.sku || "PAZ-3IN1",
+          price: pack.price,
+          quantity: pack.units,
+        }],
       });
 
       redirectToThankYou({ code: serverCode, data, pack, status: "registered", paymentUrl });
@@ -638,7 +735,8 @@
           showToast("WhatsApp no está disponible en este momento. Intenta más tarde.");
           return;
         }
-        link.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola Pazify, tengo una duda sobre la botella 3 en 1.")}`;
+        const message = PAGE_PRODUCT?.whatsappMessage || "Hola Pazify, tengo una duda sobre la botella 3 en 1.";
+        link.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(message)}`;
         track("whatsapp_click", { location: link.className || "link" });
       });
     });
@@ -705,6 +803,10 @@
       stored = null;
     }
 
+    // Compatibilidad con versiones anteriores que guardaban "accept"/"reject".
+    if (stored === "accept") stored = "accepted";
+    if (stored === "reject") stored = "rejected";
+
     if (stored === "accepted") {
       loadAnalytics();
       return;
@@ -714,14 +816,14 @@
     els.consentBanner.hidden = false;
     $$("[data-consent]").forEach((button) => {
       button.addEventListener("click", () => {
-        const choice = button.dataset.consent;
+        const choice = button.dataset.consent === "accept" ? "accepted" : "rejected";
         try {
           window.localStorage.setItem(CONSENT_KEY, choice);
         } catch {
           /* noop */
         }
         els.consentBanner.hidden = true;
-        if (choice === "accept") loadAnalytics();
+        if (choice === "accepted") loadAnalytics();
       });
     });
   };
@@ -1008,6 +1110,7 @@
   /* ---------- Init ---------- */
 
   const init = () => {
+    captureAttribution();
     syncPackUI();
     populateCities(els.departmentSelect?.value || "");
     setupExternalLinks();

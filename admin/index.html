@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#123C3F">
+  <title>Pazify OS — Panel de control</title>
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <main class="admin-login" data-login-view>
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="/assets/img/logo-icon.png" alt="" width="44" height="44">
+        <span>PAZIFY <small>OS</small></span>
+      </div>
+      <h1>Panel de control</h1>
+      <p>Pedidos, productos, margen y publicidad en un solo lugar.</p>
+      <form data-login-form>
+        <label>API del Worker
+          <input name="apiBase" type="url" placeholder="https://pazify-os.tu-cuenta.workers.dev" required>
+        </label>
+        <label>Contraseña
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="login-error" data-login-error role="alert"></p>
+        <button class="admin-btn admin-btn-primary" type="submit">Entrar</button>
+      </form>
+      <p class="login-note">El dashboard no guarda la contraseña. La sesión usa una cookie HttpOnly.</p>
+    </div>
+  </main>
+
+  <div class="admin-app" data-app-view hidden>
+    <header class="admin-header">
+      <div class="admin-brand">
+        <img src="/assets/img/logo-icon.png" alt="" width="34" height="34">
+        <span>PAZIFY <small>OS</small></span>
+      </div>
+      <nav class="admin-nav" aria-label="Secciones del panel">
+        <button class="is-active" type="button" data-view="overview">Resumen</button>
+        <button type="button" data-view="orders">Pedidos</button>
+        <button type="button" data-view="products">Productos</button>
+        <button type="button" data-view="ads">Anuncios</button>
+        <button type="button" data-view="research">Investigación</button>
+        <button type="button" data-view="settings">Ajustes</button>
+      </nav>
+      <div class="admin-actions">
+        <span class="admin-api" data-api-label></span>
+        <button class="admin-btn admin-btn-ghost" type="button" data-refresh>Actualizar</button>
+        <button class="admin-btn admin-btn-ghost" type="button" data-logout>Salir</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <section data-panel="overview">
+        <div class="admin-heading">
+          <div>
+            <p class="admin-eyebrow">RESUMEN</p>
+            <h1>Así va Pazify hoy.</h1>
+          </div>
+          <p class="admin-muted" data-updated></p>
+        </div>
+        <div class="admin-cards" data-overview-cards></div>
+        <div class="admin-grid">
+          <article class="admin-card admin-card-chart">
+            <div class="admin-card-head"><h2>Pedidos y ventas</h2><span>Últimos 14 días</span></div>
+            <div class="admin-chart" data-chart></div>
+          </article>
+          <article class="admin-card">
+            <div class="admin-card-head"><h2>Alertas</h2><span>Stock y pendientes</span></div>
+            <div class="admin-alerts" data-alerts></div>
+          </article>
+        </div>
+      </section>
+
+      <section data-panel="orders" hidden>
+        <div class="admin-heading">
+          <div><p class="admin-eyebrow">PEDIDOS</p><h1>Órdenes y estado.</h1></div>
+          <div class="admin-filters">
+            <input type="search" placeholder="Buscar código, nombre o WhatsApp" data-order-search>
+            <select data-order-status>
+              <option value="">Todos</option>
+              <option value="created">Creados</option>
+              <option value="confirmed">Confirmados</option>
+              <option value="packed">Empacados</option>
+              <option value="shipped">Enviados</option>
+              <option value="delivered">Entregados</option>
+              <option value="paid">Pagados</option>
+              <option value="cancelled">Cancelados</option>
+              <option value="returned">Devueltos</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Código</th><th>Producto</th><th>Total</th><th>Cliente</th><th>Estado</th><th>Dropi</th><th></th></tr></thead>
+            <tbody data-orders-body></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section data-panel="products" hidden>
+        <div class="admin-heading">
+          <div><p class="admin-eyebrow">PRODUCTOS</p><h1>Catálogo y margen.</h1></div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Producto</th><th>SKU</th><th>Stock</th><th>Activo</th><th>Packs</th><th>Margen</th></tr></thead>
+            <tbody data-products-body></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section data-panel="ads" hidden>
+        <div class="admin-heading">
+          <div><p class="admin-eyebrow">ANUNCIOS</p><h1>Meta Ads.</h1></div>
+          <p class="admin-muted">Campañas pausadas y métricas reales. Nada se activa sin tu revisión.</p>
+        </div>
+        <div class="admin-cards" data-ads-cards></div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Fecha</th><th>Campaña</th><th>Gasto</th><th>Leads</th><th>Ventas</th><th>CPA</th><th>ROAS</th></tr></thead>
+            <tbody data-ads-body></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section data-panel="research" hidden>
+        <div class="admin-heading">
+          <div><p class="admin-eyebrow">INVESTIGACIÓN</p><h1>Candidatos Dropi.</h1></div>
+          <p class="admin-muted">Productos con margen, stock y score antes de agregarlos al catálogo.</p>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Producto</th><th>Proveedor</th><th>Costo</th><th>Stock</th><th>Margen</th><th>Score</th><th>Veredicto</th></tr></thead>
+            <tbody data-research-body></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section data-panel="settings" hidden>
+        <div class="admin-heading">
+          <div><p class="admin-eyebrow">AJUSTES</p><h1>Reglas del negocio.</h1></div>
+        </div>
+        <form class="admin-card admin-settings" data-settings-form>
+          <label>Envío por pedido (S/)
+            <input name="shipping_cost_cents" type="number" min="0" step="0.5">
+          </label>
+          <label>Tasa de rechazo COD (%)
+            <input name="cod_rejection_rate" type="number" min="0" max="0.9" step="0.01">
+          </label>
+          <label>CPA objetivo (S/)
+            <input name="target_cpa_cents" type="number" min="0" step="0.5">
+          </label>
+          <label>Tope diario de ads (S/)
+            <input name="max_daily_budget_cents" type="number" min="0" step="1">
+          </label>
+          <button class="admin-btn admin-btn-primary" type="submit">Guardar ajustes</button>
+          <p class="admin-muted" data-settings-note></p>
+        </form>
+      </section>
+    </main>
+    <div class="admin-toast" data-toast role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="/admin/config.js"></script>
+  <script src="/admin/admin.js" defer></script>
+</body>
+</html>
