@@ -316,6 +316,35 @@
       }
     });
 
+    $("[data-research-import]")?.addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        const result = await api("/api/admin/research/import", {
+          method: "POST",
+          body: JSON.stringify(data),
+        });
+        toast(`${result.imported || 0} candidato(s) importado(s)`);
+        await loadResearch();
+      } catch (error) {
+        toast(error.message);
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    $("[data-sync-ads]")?.addEventListener("click", async () => {
+      try {
+        const result = await api("/api/admin/ads/sync", { method: "POST" });
+        toast(`Meta: ${result.count || 0} fila(s) sincronizada(s)`);
+        await loadAds();
+        await loadOverview();
+      } catch (error) {
+        toast(error.message);
+      }
+    });
+
     $("[data-logout]")?.addEventListener("click", async () => {
       try {
         await api("/api/admin/logout", { method: "POST" });

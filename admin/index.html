@@ -119,7 +119,10 @@
       <section data-panel="ads" hidden>
         <div class="admin-heading">
           <div><p class="admin-eyebrow">ANUNCIOS</p><h1>Meta Ads.</h1></div>
-          <p class="admin-muted">Campañas pausadas y métricas reales. Nada se activa sin tu revisión.</p>
+          <div class="admin-filters">
+            <button class="admin-btn admin-btn-ghost" type="button" data-sync-ads>Sincronizar Meta</button>
+            <p class="admin-muted">Campañas pausadas y métricas reales. Nada se activa sin tu revisión.</p>
+          </div>
         </div>
         <div class="admin-cards" data-ads-cards></div>
         <div class="admin-table-wrap">
@@ -133,7 +136,10 @@
       <section data-panel="research" hidden>
         <div class="admin-heading">
           <div><p class="admin-eyebrow">INVESTIGACIÓN</p><h1>Candidatos Dropi.</h1></div>
-          <p class="admin-muted">Productos con margen, stock y score antes de agregarlos al catálogo.</p>
+          <div class="admin-filters">
+            <label class="admin-btn admin-btn-ghost">Importar JSON<input type="file" accept="application/json,.json" data-research-import hidden></label>
+            <p class="admin-muted">Productos con margen, stock y score antes de agregarlos al catálogo.</p>
+          </div>
         </div>
         <div class="admin-table-wrap">
           <table class="admin-table">

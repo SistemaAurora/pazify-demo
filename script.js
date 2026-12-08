@@ -71,6 +71,7 @@
     submitting: false,
     lastOrderText: "",
     lastOrderCode: "",
+    pendingOrderCode: "",
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -437,6 +438,7 @@
       populateCities("");
     }
     if (els.orderStatus) els.orderStatus.textContent = "";
+    state.pendingOrderCode = "";
   };
 
   const openOrder = () => {
@@ -547,7 +549,8 @@
     };
 
     const pack = CONFIG.packs[state.selectedPack];
-    const localCode = getOrderCode();
+    const localCode = state.pendingOrderCode || getOrderCode();
+    state.pendingOrderCode = localCode;
     const attribution = captureAttribution();
     const submitButton = els.orderForm.querySelector('button[type="submit"]');
 
