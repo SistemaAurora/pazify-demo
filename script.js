@@ -175,8 +175,11 @@
       };
       const metaEvent = metaMap[event] || event;
       const params = metaParams(data);
-      if (META_STANDARD_EVENTS.has(metaEvent)) window.fbq("track", metaEvent, params);
-      else window.fbq("trackCustom", metaEvent, params);
+      if (META_STANDARD_EVENTS.has(metaEvent)) {
+        window.fbq("track", metaEvent, params, data.event_id ? { eventID: data.event_id } : undefined);
+      } else {
+        window.fbq("trackCustom", metaEvent, params);
+      }
     }
 
     document.dispatchEvent(new CustomEvent("pazify:track", { detail: payload }));
@@ -623,6 +626,7 @@
 
       track("order_created", {
         transaction_id: serverCode,
+        event_id: serverCode,
         currency: CONFIG.currency,
         value: pack.price,
         shipping: 0,
