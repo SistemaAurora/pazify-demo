@@ -325,12 +325,18 @@
     if (!pack) return;
 
     if (els.price) els.price.textContent = money(pack.price);
-    if (els.priceOld) els.priceOld.textContent = money(pack.compareAt);
+    if (els.priceOld) {
+      els.priceOld.textContent = money(pack.compareAt);
+      els.priceOld.hidden = !(pack.savings > 0);
+    }
     if (els.priceNote) els.priceNote.textContent = `${pack.label} · ${money(pack.perUnit)} c/u${pack.savings > 0 ? ` · Ahorras ${money(pack.savings)}` : ""}`;
     if (els.priceBadge) els.priceBadge.textContent = "🚚 Envío gratis";
     if (els.orderPriceCta) els.orderPriceCta.textContent = money(pack.price);
     if (els.mobilePrice) els.mobilePrice.textContent = money(pack.price);
-    if (els.mobileOld) els.mobileOld.textContent = money(pack.compareAt);
+    if (els.mobileOld) {
+      els.mobileOld.textContent = money(pack.compareAt);
+      els.mobileOld.hidden = !(pack.savings > 0);
+    }
     if (els.orderPackLabel) els.orderPackLabel.textContent = pack.label;
     if (els.orderPackPrice) els.orderPackPrice.textContent = money(pack.price);
     if (els.orderPackCompare) els.orderPackCompare.textContent = money(pack.compareAt);
