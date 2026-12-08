@@ -326,7 +326,7 @@
 
     if (els.price) els.price.textContent = money(pack.price);
     if (els.priceOld) els.priceOld.textContent = money(pack.compareAt);
-    if (els.priceNote) els.priceNote.textContent = `${pack.label} · ${money(pack.perUnit)} c/u · Ahorras ${money(pack.savings)}`;
+    if (els.priceNote) els.priceNote.textContent = `${pack.label} · ${money(pack.perUnit)} c/u${pack.savings > 0 ? ` · Ahorras ${money(pack.savings)}` : ""}`;
     if (els.priceBadge) els.priceBadge.textContent = "🚚 Envío gratis";
     if (els.orderPriceCta) els.orderPriceCta.textContent = money(pack.price);
     if (els.mobilePrice) els.mobilePrice.textContent = money(pack.price);
